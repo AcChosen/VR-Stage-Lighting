@@ -98,6 +98,7 @@ public class VRSLInspector : ShaderGUI
     MaterialProperty _EmissionMask = null;
     MaterialProperty _Metallic = null;
     MaterialProperty _Glossiness = null;
+    MaterialProperty _ReceiveFog = null;
     MaterialProperty _OcclusionMap = null;
     MaterialProperty _OcclusionStrength = null;
     
@@ -1660,6 +1661,10 @@ public class VRSLInspector : ShaderGUI
             matEditor.ShaderProperty(_LightingModel, new GUIContent("Lighting Model", "Choose the type of lighting this fixture mesh recieves when interacting with the world."));
             SetKeyword(target, "_LIGHTING_MODEL", (Mathf.FloorToInt(target.GetInt("_LightingModel"))) == 1 ? true : false);
             matEditor.ShaderProperty(_LightProbeMethod, new GUIContent("Light Probe Sampling Method", "Choose the light probe sampling method for the fixture housing."));
+            if(_ReceiveFog != null)
+            {
+                matEditor.ShaderProperty(_ReceiveFog, new GUIContent("Receive Fog", "Lets the scene fog affect the fixture housing. A lit lens keeps its full brightness. Built-in render pipeline only."));
+            }
             matEditor.ShaderProperty(_Color, new GUIContent("Fixture Housing Color Tint", "The main diffuse color for the fixture housing"));
             matEditor.TexturePropertySingleLine(new GUIContent("Fixture Housing Diffuse Map", "The main diffuse texture for the fixture housing."), _MainTex);
             matEditor.TextureScaleOffsetProperty(_MainTex);

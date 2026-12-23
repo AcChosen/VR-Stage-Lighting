@@ -1,5 +1,33 @@
 ﻿//Since this is shared, and the output structs/input structs are all slightly differently named in each shader template, just handle them all here.
 #define IF(a, b, c) lerp(b, c, step((fixed) (a), 0));
+
+//Fog for the fixture housing and lens. Off by default, enabled per material with "Receive Fog".
+float _ReceiveFog;
+
+//1 = no fog, 0 = fully fogged. Uses the same distance as Unity's own shaders.
+float FixtureFogVisibility(v2f i)
+{
+    #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
+        UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+        UNITY_CALC_FOG_FACTOR(mul(UNITY_MATRIX_VP, float4(i.worldPos.xyz, 1)).z);
+        return _ReceiveFog > 0.5 ? saturate(unityFogFactor) : 1;
+    #else
+        return 1;
+    #endif
+}
+
+float3 ApplyHousingFog(v2f i, float3 col)
+{
+    return lerp(unity_FogColor.rgb, col, FixtureFogVisibility(i));
+}
+
+//A lit lens keeps its full brightness, a dark lens fades into the fog like the housing.
+float3 ApplyLensFog(v2f i, float3 col)
+{
+    float glow = saturate(max(col.r, max(col.g, col.b)));
+    return lerp(ApplyHousingFog(i, col), col, glow);
+}
+
 float4 CustomStandardLightingBRDF(
     #if defined(GEOMETRY)
         v2f i
@@ -49,8 +77,7 @@ float4 CustomStandardLightingBRDF(
         half4 c = UNITY_BRDF_PBS (s.diffColor, s.specColor, s.oneMinusReflectivity, s.smoothness, s.normalWorld, -s.eyeVec, gi.light, gi.indirect);
         // c.rgb += DynamicLM(i.tex.xy);
         // c.rgb += Emission(i.tex.xy);
-        UNITY_EXTRACT_FOG_FROM_EYE_VEC(i);
-        UNITY_APPLY_FOG(_unity_fogCoord, c.rgb);
+        //Fog is applied at the end, see ApplyHousingFog and ApplyLensFog.
 
 
 
@@ -162,12 +189,12 @@ float4 CustomStandardLightingBRDF(
                 emission = emission * _UniversalIntensity;   
                 lighting += emission;
 
-                return float4(lighting, al);
+                return float4(ApplyLensFog(i, lighting), al);
             }
             else
             {
                 lighting += (tex2D(_DecorativeEmissiveMap, i.uv) * _DecorativeEmissiveMapStrength);
-                return float4(lighting, al);
+                return float4(ApplyHousingFog(i, lighting), al);
             }
         #endif
         #ifdef VRSL_AUDIOLINK
@@ -196,12 +223,12 @@ float4 CustomStandardLightingBRDF(
                     lighting = lerp(lighting,float3(lightingAVG, lightingAVG, lightingAVG), pow(_Saturation,1));
                 #endif
 
-                return float4(lighting, al);
+                return float4(ApplyLensFog(i, lighting), al);
             }
             else
             {
                 lighting += (tex2D(_DecorativeEmissiveMap, i.uv) * _DecorativeEmissiveMapStrength);
-                return float4(lighting, al);
+                return float4(ApplyHousingFog(i, lighting), al);
             }
         #endif
         //////////////////////
