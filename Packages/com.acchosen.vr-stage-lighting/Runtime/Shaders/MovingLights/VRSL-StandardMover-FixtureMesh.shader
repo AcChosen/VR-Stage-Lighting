@@ -48,6 +48,7 @@
 		_MetallicGlossMap("Metallic Map", 2D) = "white" {}
 		_Metallic("Metallic", Range(0,1)) = 0
 		_Glossiness("Smoothness", Range(0,1)) = 0
+		[ToggleUI] _ReceiveFog("Receive Fog", Float) = 0
 		_OcclusionMap("Occlusion Map", 2D) = "white" {}
 		_OcclusionStrength("Occlusion Strength", Range(0,1)) = 0
 		_DecorativeEmissiveMap("Decorative Emissive Map", 2D) = "black" {}
@@ -310,6 +311,7 @@
 #pragma vertex vert
 #pragma fragment frag
 #pragma multi_compile_fwdbase
+#pragma multi_compile_fog
 #pragma multi_compile_instancing
 #pragma shader_feature_local _LIGHTING_MODEL
 //REMOVE THIS WHEN FINISHED DEBUGGING
